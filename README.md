@@ -1,90 +1,93 @@
-# NovaChiwis – Sistema de Gestión de Tienda
+# NovaChiwis
 
-## Descripción del proyecto
+Sistema de gestión de tienda desarrollado con **FastAPI, SQLAlchemy y SQLite**. Permite administrar productos, categorías, proveedores, clientes y ventas mediante una API REST y una interfaz web.
 
-NovaChiwis es un sistema web desarrollado para administrar la información de una tienda. Permite gestionar categorías, productos, proveedores y clientes mediante operaciones CRUD (Crear, Consultar, Actualizar y Eliminar).
+## Objetivo
 
-El sistema utiliza FastAPI para desarrollar el backend y SQLite como sistema de gestión de base de datos.
+Desarrollar un sistema backend que facilite la administración de una tienda, permita realizar operaciones CRUD y mantenga la integridad de la información mediante relaciones entre tablas.
 
 ## Tecnologías utilizadas
 
 - Python
 - FastAPI
-- SQLite
 - SQLAlchemy
-- Pydantic
+- SQLite
 - HTML
 - CSS
 - JavaScript
-
-## Estructura del proyecto
-
-```text
-Tienda/
-├── routers/
-│   ├── categorias.py
-│   ├── proveedores.py
-│   ├── productos.py
-│   └── clientes.py
-├── static/
-│   ├── index.html
-│   ├── styles.css
-│   └── app.js
-├── main.py
-├── database.py
-├── models.py
-├── schemas.py
-├── crud.py
-├── requirements.txt
-└── README.md
-```
-
-## Instalación y configuración
-
-1. Instalar Python en el equipo.
-2. Abrir una terminal en la carpeta del proyecto.
-3. Crear un entorno virtual:
-
-```bash
-python -m venv .venv
-```
-
-4. Activar el entorno virtual en Windows:
-
-```powershell
-.venv\Scripts\activate
-```
-
-5. Instalar las dependencias:
-
-```bash
-pip install -r requirements.txt
-```
-
-## Ejecución del proyecto
-
-Ejecutar el siguiente comando:
-
-```bash
-python -m uvicorn main:app --reload
-```
-
-Abrir el navegador y acceder a:
-
-- Sistema web: http://127.0.0.1:8000/
-- Documentación de la API: http://127.0.0.1:8000/docs
-
-La base de datos SQLite se configura mediante `database.py` y las tablas se crean automáticamente al iniciar la aplicación.
+- Uvicorn
 
 ## Módulos del sistema
 
-- **Categorías:** administración de las categorías de los productos.
-- **Productos:** registro y administración de productos, precios, existencias y relaciones con categorías y proveedores.
-- **Proveedores:** administración de los datos de los proveedores.
-- **Clientes:** registro y administración de la información de los clientes.
+El sistema cuenta con los siguientes módulos:
+
+1. **Productos:** registrar, consultar, modificar y eliminar productos.
+2. **Categorías:** administrar las categorías de los productos.
+3. **Proveedores:** gestionar la información de los proveedores.
+4. **Clientes:** registrar y administrar clientes.
+5. **Ventas:** registrar, consultar, modificar y eliminar ventas, así como controlar las existencias.
 
 Cada módulo cuenta con operaciones CRUD mediante endpoints de FastAPI.
 
+## Base de datos
+
+Se utiliza SQLite como sistema de gestión de base de datos. La estructura incluye seis tablas relacionadas:
+
+- categorias
+- proveedores
+- clientes
+- productos
+- ventas
+- detalles_venta
+
+Se implementaron claves primarias, claves foráneas y reglas de integridad referencial.
+
+## Ejecución local
+
+1. Clonar el repositorio:
+
+   `git clone https://github.com/daliaA124/NovaChiwis.git`
+
+2. Entrar a la carpeta:
+
+   `cd NovaChiwis`
+
+3. Crear un entorno virtual:
+
+   `python -m venv .venv`
+
+4. Activar el entorno virtual en Windows:
+
+   `.venv\Scripts\activate`
+
+5. Instalar las dependencias:
+
+   `pip install -r requirements.txt`
+
+6. Iniciar el servidor:
+
+   `uvicorn main:app --reload`
+
+7. Abrir la aplicación:
+
+   `http://127.0.0.1:8000`
+
+## Documentación de la API
+
+FastAPI proporciona documentación interactiva mediante Swagger:
+
+`http://127.0.0.1:8000/docs`
+
+## Despliegue
+
+- Aplicación web: https://novachiwis.onrender.com/
+- Documentación API: https://novachiwis.onrender.com/docs
+- Repositorio GitHub: https://github.com/daliaA124/NovaChiwis
+
+## Consideraciones
+
+La versión publicada utiliza SQLite. En el servicio gratuito de alojamiento, los datos pueden perderse al reiniciar o volver a desplegar la aplicación, por lo que no debe utilizarse para almacenar información real o sensible.
+
 ## Autor
 
-Proyecto académico desarrollado como práctica de backend con FastAPI.# NovaChiwis
+Proyecto académico desarrollado como práctica de backend con FastAPI.
