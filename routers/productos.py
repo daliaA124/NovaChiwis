@@ -36,8 +36,19 @@ def actualizar(producto_id: int, datos: schemas.ProductoUpdate, db: Session = De
 
 @router.delete("/{producto_id}")
 def eliminar(producto_id: int, db: Session = Depends(get_db)):
-    producto = crud.eliminar_producto(db, producto_id)
-    if not producto:
-        raise HTTPException(status_code=404, detail="Producto no encontrado")
-    return {"mensaje": "Producto eliminado correctamente"}
+    try:
+        producto = crud.eliminar_producto(db, producto_id)
 
+        if not producto:
+            raise HTTPException(
+                status_code=404,
+                detail="Producto no encontrado"
+            )
+
+        return {"mensaje": "Producto eliminado correctamente"}
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )

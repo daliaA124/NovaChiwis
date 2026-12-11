@@ -34,10 +34,20 @@ def actualizar(cliente_id: int, datos: schemas.ClienteUpdate, db: Session = Depe
     return cliente
 
 
+
 @router.delete("/{cliente_id}")
 def eliminar(cliente_id: int, db: Session = Depends(get_db)):
-    cliente = crud.eliminar_cliente(db, cliente_id)
-    if not cliente:
-        raise HTTPException(status_code=404, detail="Cliente no encontrado")
-    return {"mensaje": "Cliente eliminado correctamente"}
+    try:
+        cliente = crud.eliminar_cliente(db, cliente_id)
+
+        if not cliente:
+            raise HTTPException(
+                status_code=404,
+                detail="Cliente no encontrado"
+            )
+
+        return {"mensaje": "Cliente eliminado correctamente"}
+
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
 

@@ -34,9 +34,19 @@ def actualizar(categoria_id: int, datos: schemas.CategoriaUpdate, db: Session = 
     return categoria
 
 
+
 @router.delete("/{categoria_id}")
 def eliminar(categoria_id: int, db: Session = Depends(get_db)):
-    categoria = crud.eliminar_categoria(db, categoria_id)
-    if not categoria:
-        raise HTTPException(status_code=404, detail="Categoría no encontrada")
-    return {"mensaje": "Categoría eliminada correctamente"}
+    try:
+        categoria = crud.eliminar_categoria(db, categoria_id)
+
+        if not categoria:
+            raise HTTPException(
+                status_code=404,
+                detail="Categoría no encontrada"
+            )
+
+        return {"mensaje": "Categoría eliminada correctamente"}
+
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))

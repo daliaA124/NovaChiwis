@@ -318,10 +318,14 @@ function mostrarAdmin() {
     });
 }
 
-
 async function mostrarSeccion(seccion) {
     seccionActual = seccion;
     registroEditando = null;
+
+    if (seccion === "ventas") {
+        await mostrarSeccionVentas();
+        return;
+    }
 
     const contenido = document.getElementById("admin-contenido");
 
@@ -589,6 +593,299 @@ async function eliminarRegistro(id) {
         if (seccionActual === "productos") {
             await cargarProductos();
         }
+
+    } catch (error) {
+        alert("Error: " + error.message);
+    }
+}
+
+async function mostrarSeccionVentas() {
+    const contenido = document.getElementById("admin-contenido");
+
+    contenido.innerHTML = `
+        <h3>Administrar Ventas</h3>
+        <p>Registra, consulta, modifica y elimina las ventas de la tienda.</p>
+
+        <div id="formulario-ventas"></div>
+
+        <h4>Ventas registradas</h4>
+        <div id="tabla-ventas">Cargando ventas...</div>
+    `;
+
+    await mostrarFormularioVenta();
+    await cargarVentas();
+}
+
+async function mostrarFormularioVenta(venta = null) {
+    const contenedor = document.getElementById("formulario-ventas");
+
+    contenedor.innerHTML = "Cargando formulario...";
+
+    try {
+        const [respuestaClientes, respuestaProductos] = await Promise.all([
+            fetch("/clientes/"),
+            fetch("/productos/")
+        ]);
+
+        if (!respuestaClientes.ok || !respuestaProductos.ok) {
+            throw new Error("No se pudieron cargar clientes o productos.");
+        }
+
+        const clientes = await respuestaClientes.json();
+        const productosDisponibles = await respuestaProductos.json();
+
+        contenedor.replaceChildren();
+
+        const titulo = document.createElement("h4");
+        titulo.textContent = venta ? "Editar venta" : "Registrar nueva venta";
+        contenedor.appendChild(titulo);
+
+        const formulario = document.createElement("form");
+        formulario.className = "crud-form";
+
+        formulario.innerHTML = `
+            <label for="venta-cliente">Cliente:</label>
+            <select id="venta-cliente" required>
+                <option value="">Selecciona un cliente</option>
+                ${clientes.map(cliente => `
+                    <option value="${cliente.id}">
+                        ${cliente.nombre}
+                    </option>
+                `).join("")}
+            </select>
+
+            <label for="venta-producto">Producto:</label>
+            <select id="venta-producto" required>
+                <option value="">Selecciona un producto</option>
+                ${productosDisponibles.map(producto => `
+                    <option value="${producto.id}">
+                        ${producto.nombre} - $${producto.precio} (Stock: ${producto.stock})
+                    </option>
+                `).join("")}
+            </select>
+
+            <label for="venta-cantidad">Cantidad:</label>
+            <input
+                type="number"
+                id="venta-cantidad"
+                min="1"
+                value="1"
+                required
+            >
+
+            <button type="submit" class="action-button">
+                ${venta ? "Actualizar venta" : "Registrar venta"}
+            </button>
+        `;
+
+        if (venta) {
+            formulario.querySelector("#venta-cliente").value = venta.cliente_id;
+            formulario.querySelector("#venta-producto").value =
+                venta.detalles[0]?.producto_id || "";
+            formulario.querySelector("#venta-cantidad").value =
+                venta.detalles[0]?.cantidad || 1;
+        }
+
+        formulario.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const datos = {
+                cliente_id: Number(formulario.querySelector("#venta-cliente").value),
+                detalles: [
+                    {
+                        producto_id: Number(formulario.querySelector("#venta-producto").value),
+                        cantidad: Number(formulario.querySelector("#venta-cantidad").value)
+                    }
+                ]
+            };
+
+            await guardarVenta(datos, venta?.id ?? null);
+        });
+
+        contenedor.appendChild(formulario);
+
+    } catch (error) {
+        contenedor.textContent = "Error: " + error.message;
+        console.error(error);
+    }
+}
+
+async function guardarVenta(datos, ventaId = null) {
+    const editando = ventaId !== null;
+
+    const url = editando
+        ? `/ventas/${ventaId}`
+        : "/ventas/";
+
+    try {
+        const respuesta = await fetch(url, {
+            method: editando ? "PUT" : "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(datos)
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(
+                resultado.detail || "No se pudo guardar la venta."
+            );
+        }
+
+        alert(
+            editando
+                ? "Venta actualizada correctamente."
+                : "Venta registrada correctamente."
+        );
+
+        await mostrarFormularioVenta();
+        await cargarVentas();
+        await cargarProductos();
+
+    } catch (error) {
+        alert("Error: " + error.message);
+    }
+}
+
+
+async function cargarVentas() {
+    const contenedor = document.getElementById("tabla-ventas");
+
+    try {
+        const [respuestaVentas, respuestaClientes, respuestaProductos] =
+            await Promise.all([
+                fetch("/ventas/"),
+                fetch("/clientes/"),
+                fetch("/productos/")
+            ]);
+
+        if (!respuestaVentas.ok || !respuestaClientes.ok || !respuestaProductos.ok) {
+            throw new Error("No se pudieron consultar los datos.");
+        }
+
+        const ventas = await respuestaVentas.json();
+        const clientes = await respuestaClientes.json();
+        const productos = await respuestaProductos.json();
+
+        contenedor.replaceChildren();
+
+        if (ventas.length === 0) {
+            contenedor.textContent = "Todavía no hay ventas registradas.";
+            return;
+        }
+
+        const nombresClientes = Object.fromEntries(
+            clientes.map(cliente => [cliente.id, cliente.nombre])
+        );
+
+        const nombresProductos = Object.fromEntries(
+            productos.map(producto => [producto.id, producto.nombre])
+        );
+
+        const tabla = document.createElement("table");
+        tabla.className = "crud-table";
+
+        tabla.innerHTML = `
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Cliente</th>
+                    <th>Productos</th>
+                    <th>Total</th>
+                    <th>Fecha</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        `;
+
+        const cuerpo = tabla.querySelector("tbody");
+
+        ventas.forEach(venta => {
+            const fila = document.createElement("tr");
+
+            const listaProductos = venta.detalles.map(detalle =>
+                `${nombresProductos[detalle.producto_id] || "Producto"} (x${detalle.cantidad})`
+            ).join(", ");
+
+            const valores = [
+                venta.id,
+                nombresClientes[venta.cliente_id] || "Cliente",
+                listaProductos,
+                `$${Number(venta.total).toFixed(2)}`,
+                venta.fecha
+            ];
+
+            valores.forEach(valor => {
+                const celda = document.createElement("td");
+                celda.textContent = valor ?? "";
+                fila.appendChild(celda);
+            });
+
+            const acciones = document.createElement("td");
+
+            const editar = document.createElement("button");
+            editar.textContent = "Editar";
+            editar.className = "action-button edit-button";
+
+            editar.addEventListener("click", () => {
+                mostrarFormularioVenta(venta);
+            });
+
+            const eliminar = document.createElement("button");
+            eliminar.textContent = "Eliminar";
+            eliminar.className = "action-button delete-button";
+
+            eliminar.addEventListener("click", () => {
+                eliminarVenta(venta.id);
+            });
+
+            acciones.append(editar, eliminar);
+            fila.appendChild(acciones);
+
+            cuerpo.appendChild(fila);
+        });
+
+        const envoltura = document.createElement("div");
+        envoltura.className = "table-container";
+        envoltura.appendChild(tabla);
+
+        contenedor.appendChild(envoltura);
+
+    } catch (error) {
+        contenedor.textContent = "Error: " + error.message;
+        console.error(error);
+    }
+}
+
+async function eliminarVenta(id) {
+    const confirmar = confirm(
+        "¿Estás seguro de que deseas eliminar esta venta?"
+    );
+
+    if (!confirmar) return;
+
+    try {
+        const respuesta = await fetch(`/ventas/${id}`, {
+            method: "DELETE"
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(
+                resultado.detail || "No se pudo eliminar la venta."
+            );
+        }
+
+        alert(
+            resultado.mensaje || "Venta eliminada correctamente."
+        );
+
+        await cargarVentas();
+        await cargarProductos();
 
     } catch (error) {
         alert("Error: " + error.message);

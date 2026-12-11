@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<novachiwis nombre="NovaChiwis" version="1.0">
+
+    <informacion>
+        <descripcion>Sistema de gestion de tienda desarrollado con FastAPI y SQLite.</descripcion>
+        <objetivo>Administrar categorias, proveedores, productos y clientes.</objetivo>
+    </informacion>
+
+    <categorias>
+        <categoria id="1" estado="activa">
+            <nombre>Electronica</nombre>
+            <descripcion>Productos electronicos y accesorios.</descripcion>
+        </categoria>
+        <categoria id="2" estado="activa">
+            <nombre>Accesorios tecnologicos</nombre>
+            <descripcion>Accesorios para dispositivos electronicos.</descripcion>
+        </categoria>
+    </categorias>
+
+    <proveedores>
+        <proveedor id="1" estado="activo">
+            <nombre>Distribuidora del Centro</nombre>
+            <correo>proveedor@gmail.com</correo>
+            <direccion>Durango, Mexico</direccion>
+        </proveedor>
+        <proveedor id="2" estado="activo">
+            <nombre>Distribuidora Tech Plus</nombre>
+            <correo>ventas@techplus.com</correo>
+            <direccion>Centro, Durango, Mexico</direccion>
+        </proveedor>
+    </proveedores>
+
+    <productos>
+        <producto id="1" categoria_id="1" proveedor_id="1">
+            <nombre>Audifonos Bluetooth</nombre>
+            <precio moneda="MXN">450.50</precio>
+            <stock>20</stock>
+        </producto>
+        <producto id="2" categoria_id="1" proveedor_id="2">
+            <nombre>Teclado mecanico RGB</nombre>
+            <precio moneda="MXN">750.00</precio>
+            <stock>25</stock>
+        </producto>
+        <producto id="3" categoria_id="2" proveedor_id="2">
+            <nombre>Mouse inalambrico</nombre>
+            <precio moneda="MXN">320.00</precio>
+            <stock>18</stock>
+        </producto>
+    </productos>
+
+    <clientes>
+        <cliente id="1" tipo="general">
+            <nombre>Cliente de ejemplo</nombre>
+            <correo>cliente@example.com</correo>
+        </cliente>
+    </clientes>
+
+</novachiwis>                  

@@ -1,7 +1,11 @@
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Optional
 
+
+# =========================
+# CATEGORIAS
+# =========================
 
 class CategoriaBase(BaseModel):
     nombre: str
@@ -18,6 +22,10 @@ class CategoriaResponse(CategoriaBase):
     id: int
     model_config = ConfigDict(from_attributes=True)
 
+
+# =========================
+# PROVEEDORES
+# =========================
 
 class ProveedorBase(BaseModel):
     nombre: str
@@ -39,27 +47,35 @@ class ProveedorResponse(ProveedorBase):
     model_config = ConfigDict(from_attributes=True)
 
 
+# =========================
+# PRODUCTOS
+# =========================
+
 class ProductoBase(BaseModel):
     nombre: str
-    precio: float
-    stock: int
-    categoria_id: int
-    proveedor_id: int
+    precio: float = Field(gt=0)
+    stock: int = Field(ge=0)
+    categoria_id: int = Field(gt=0)
+    proveedor_id: int = Field(gt=0)
 
 class ProductoCreate(ProductoBase):
     pass
 
 class ProductoUpdate(BaseModel):
     nombre: Optional[str] = None
-    precio: Optional[float] = None
-    stock: Optional[int] = None
-    categoria_id: Optional[int] = None
-    proveedor_id: Optional[int] = None
+    precio: Optional[float] = Field(default=None, gt=0)
+    stock: Optional[int] = Field(default=None, ge=0)
+    categoria_id: Optional[int] = Field(default=None, gt=0)
+    proveedor_id: Optional[int] = Field(default=None, gt=0)
 
 class ProductoResponse(ProductoBase):
     id: int
     model_config = ConfigDict(from_attributes=True)
 
+
+# =========================
+# CLIENTES
+# =========================
 
 class ClienteBase(BaseModel):
     nombre: str
@@ -78,3 +94,32 @@ class ClienteResponse(ClienteBase):
     id: int
     model_config = ConfigDict(from_attributes=True)
 
+
+# =========================
+# VENTAS Y DETALLES
+# =========================
+
+class DetalleVentaCreate(BaseModel):
+    producto_id: int = Field(gt=0)
+    cantidad: int = Field(gt=0)
+
+class VentaCreate(BaseModel):
+    cliente_id: int = Field(gt=0)
+    detalles: list[DetalleVentaCreate] = Field(min_length=1)
+
+class DetalleVentaResponse(BaseModel):
+    id: int
+    producto_id: int
+    cantidad: int
+    precio_unitario: float
+
+    model_config = ConfigDict(from_attributes=True)
+
+class VentaResponse(BaseModel):
+    id: int
+    cliente_id: int
+    fecha: object
+    total: float
+    detalles: list[DetalleVentaResponse]
+
+    model_config = ConfigDict(from_attributes=True)

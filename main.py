@@ -6,8 +6,7 @@ from fastapi.responses import FileResponse
 from database import engine, Base
 import models
 
-from routers import categorias, proveedores, productos, clientes
-
+from routers import categorias, proveedores, productos, clientes, ventas
 
 app = FastAPI(
     title="Sistema de Gestión de Tienda",
@@ -23,6 +22,7 @@ app.include_router(categorias.router)
 app.include_router(proveedores.router)
 app.include_router(productos.router)
 app.include_router(clientes.router)
+app.include_router(ventas.router)
 
 
 @app.get("/")

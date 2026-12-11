@@ -34,10 +34,20 @@ def actualizar(proveedor_id: int, datos: schemas.ProveedorUpdate, db: Session = 
     return proveedor
 
 
+
 @router.delete("/{proveedor_id}")
 def eliminar(proveedor_id: int, db: Session = Depends(get_db)):
-    proveedor = crud.eliminar_proveedor(db, proveedor_id)
-    if not proveedor:
-        raise HTTPException(status_code=404, detail="Proveedor no encontrado")
-    return {"mensaje": "Proveedor eliminado correctamente"}
+    try:
+        proveedor = crud.eliminar_proveedor(db, proveedor_id)
+
+        if not proveedor:
+            raise HTTPException(
+                status_code=404,
+                detail="Proveedor no encontrado"
+            )
+
+        return {"mensaje": "Proveedor eliminado correctamente"}
+
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
 
